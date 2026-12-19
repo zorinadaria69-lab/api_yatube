@@ -27,6 +27,9 @@ class Post(models.Model):
         blank=True, null=True, related_name='posts'
     )
 
+    class Meta:
+        ordering = ('-pub_date',)
+
     def __str__(self):
         return self.text[:15]
 
@@ -43,3 +46,23 @@ class Comment(models.Model):
 
     def __str__(self):
         return self.text[:15]
+
+
+class Follow(models.Model):
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='following'
+    )
+    following = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='followers'
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=('user', 'following'),
+                name='unique_follow',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.user} -> {self.following}'
